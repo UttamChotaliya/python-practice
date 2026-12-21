@@ -14,7 +14,9 @@ production-ready machine learning and LLM applications.
 | [05. Natural language processing](#5-natural-language-processing) | Tokenization, embeddings, transformers | Build a text classifier and similarity search |
 | [06. LLM applications](#6-llm-applications) | Prompts, tools, RAG, agents, evaluation | Create a retrieval-grounded Q&A application |
 | [07. MLOps](#7-mlops) | Experiment tracking, model serving, monitoring, CI/CD | Package and deploy a model API |
-| [08. Capstone](#8-capstone-project) | Requirements, architecture, testing, deployment | Ship an end-to-end AI application |
+| [08. Web frameworks](#8-web-frameworks) | Django, FastAPI, Flask, API design | Serve and test a model through three web frameworks |
+| [09. Snowflake](#9-snowflake-and-data-warehousing) | SQL, warehouses, ingestion, Python connector | Query and prepare warehouse data for a model |
+| [10. Capstone](#10-capstone-project) | Requirements, architecture, testing, deployment | Ship an end-to-end AI application |
 
 ## Repository structure
 
@@ -28,6 +30,8 @@ ai_engineering/
   api/                   # Model-serving examples
 tests/                   # Automated tests
 examples/                # Runnable end-to-end programs
+  web/                   # Django, FastAPI, and Flask examples
+  snowflake/             # Snowflake connector examples
 ```
 
 ## Setup
@@ -162,7 +166,101 @@ Production machine learning includes more than model training:
 - Rollback, shadow deployment, and A/B testing
 - Access control, privacy, and audit logs
 
-## 8. Capstone project
+## 8. Web frameworks
+
+The same model can be served through different Python frameworks. Start with
+the examples in [`examples/web/`](examples/web/) and compare how each handles
+routing, validation, errors, and application startup.
+
+### Django
+
+Learn projects and apps, URL routing, views, settings, middleware, models and
+migrations, Django REST Framework, authentication, permissions, and the admin
+site. Django is a good fit when an application needs an integrated web
+framework, relational models, and built-in administrative features.
+
+Run the starter project from the repository root:
+
+```bash
+python -m pip install django
+python examples/web/django_project/manage.py runserver
+```
+
+Visit `http://127.0.0.1:8000/health/`. The project is configured for local
+learning only; replace its development secret and settings before deployment.
+Exercises: add a prediction view, validate its input, write a model test with
+Django's test client, then persist prediction metadata using a migration.
+
+### FastAPI
+
+Learn path and query parameters, Pydantic request/response models, dependency
+injection, async endpoints, exception handling, OpenAPI documentation, and
+testing with `TestClient`. FastAPI is useful for typed APIs and automatically
+generated API documentation.
+
+```bash
+python -m pip install fastapi uvicorn
+uvicorn examples.web.fastapi_app:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` to explore the generated API. Exercise:
+replace the illustrative prediction calculation with a loaded model and add
+tests for valid and invalid requests.
+
+### Flask
+
+Learn routes, request/response handling, application factories, blueprints,
+configuration, error handlers, extensions, and the Flask test client. Flask's
+small core is useful for learning how to assemble a web application from
+explicit components.
+
+```bash
+python -m pip install flask
+flask --app examples.web.flask_app run --debug
+```
+
+Exercise: add input validation, a JSON error response, and a test for each
+route. Do not enable debug mode on a publicly reachable production service.
+
+## 9. Snowflake and data warehousing
+
+Learn the difference between databases, schemas, tables, warehouses, roles,
+and stages. Then practice:
+
+- SQL filtering, joins, aggregation, window functions, and query plans
+- Warehouses, compute cost, auto-suspend, and resource monitoring
+- Role-based access control and least-privilege service identities
+- Loading files with stages and `COPY INTO`
+- Incremental ingestion, deduplication, and data quality checks
+- Snowpark Python for transformations close to warehouse data
+- Secure connection configuration and parameterized queries
+- Preparing reproducible training and evaluation datasets from warehouse data
+
+The [`examples/snowflake/`](examples/snowflake/) script connects using
+environment variables and reads warehouse metadata. Install the optional
+connector and set the variables for your account before running it:
+
+```bash
+python -m pip install snowflake-connector-python
+export SNOWFLAKE_ACCOUNT="your-account-identifier"
+export SNOWFLAKE_USER="your-user"
+read -s -p "Snowflake password: " SNOWFLAKE_PASSWORD
+export SNOWFLAKE_PASSWORD
+echo
+export SNOWFLAKE_WAREHOUSE="your-warehouse"
+export SNOWFLAKE_DATABASE="your-database"
+export SNOWFLAKE_SCHEMA="your-schema"
+python examples/snowflake/inspect_warehouse.py
+```
+
+On Windows PowerShell, set each variable with `$env:NAME = "value"` and read
+the password securely before assigning it. Keep credentials out of source
+control and use your organization's approved authentication method for real
+workloads. Exercises: read a small table with a parameterized query, transform
+it into model features, and document the role and warehouse permissions the
+job needs.
+
+## 10. Capstone project
 
 Choose one project and deliver it with tests and documentation:
 
@@ -204,4 +302,6 @@ Each implementation should contain:
 - [ ] Measure baseline and final performance.
 - [ ] Record dataset, model, and metric limitations.
 - [ ] Package it in a reproducible way.
+- [ ] Serve it through a web API and document its request/response contract.
+- [ ] Document data access, permissions, and warehouse cost when applicable.
 - [ ] Share and review the implementation.
